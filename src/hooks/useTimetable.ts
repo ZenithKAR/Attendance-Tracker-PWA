@@ -36,5 +36,9 @@ export function useTimetable() {
     [userId, semesterId],
   );
 
-  return { versions, activeVersion, renew };
+  const deleteVersion = useCallback(async (id: string) => {
+    await timetableRepo.softDeleteVersion(id);
+  }, []);
+
+  return { versions, activeVersion, renew, deleteVersion };
 }

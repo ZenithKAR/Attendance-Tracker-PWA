@@ -27,14 +27,14 @@ export default defineConfig({
       registerType: "autoUpdate",
       injectRegister: "auto",
       manifest: {
-        name: "Attendance Tracker PWA",
-        short_name: "Attendance",
+        name: "Attendly",
+        short_name: "Attendly",
         description: "Offline-first college attendance tracker",
         display: "standalone",
         start_url: "/",
         scope: "/",
-        theme_color: "#0f172a",
-        background_color: "#f8fafc",
+        theme_color: "#2f3e8f",
+        background_color: "#faf9f7",
         icons: [
           {
             src: "/pwa-192x192.png",

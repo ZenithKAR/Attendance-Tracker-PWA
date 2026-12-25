@@ -1,8 +1,13 @@
 import { useState, type FormEvent } from "react";
+import { Plus, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
+import { useAppUI } from "../hooks/useAppUI";
 import { useSubjects } from "../hooks/useSubjects";
+import { Empty, Head } from "./components";
 
 export function SubjectsPage() {
   const { subjects, addSubject, updateSubject, deleteSubject } = useSubjects();
+  const { toast } = useAppUI();
 
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
@@ -22,6 +27,7 @@ export function SubjectsPage() {
         baseline_total: baselineTotal,
         baseline_date: baselineDate || null,
       });
+      toast(`Added ${name.trim()}`);
       setName("");
       setCode("");
       setBaselineAttended(0);
@@ -33,93 +39,109 @@ export function SubjectsPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <section className="rounded border border-slate-200 bg-white p-4">
-        <h2 className="text-lg font-semibold">Subjects</h2>
-        <p className="mt-1 text-xs text-slate-600">
-          Lab and theory of the same course are tracked as one subject. Use baseline values if
-          you started tracking mid-semester.
-        </p>
+    <>
+      <Head
+        title="Subjects"
+        sub="Lab and theory of the same course are tracked as one subject. Use baseline values if you started mid-semester."
+      />
 
+      <section className="card mb-4 p-5">
+        <h2 className="mb-3 text-lg font-semibold">Add subject</h2>
         {error && (
-          <p role="alert" className="mt-2 rounded bg-red-50 p-2 text-sm text-red-700">
+          <p role="alert" className="mb-3 rounded-lg bg-danger-bg p-3 text-sm text-danger">
             {error}
           </p>
         )}
 
-        <form onSubmit={handleAdd} className="mt-4 grid gap-3 sm:grid-cols-5">
-          <input
-            type="text"
-            placeholder="Name (e.g. Physics)"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="rounded border border-slate-300 px-2.5 py-1.5 text-sm sm:col-span-2"
-          />
-          <input
-            type="text"
-            placeholder="Code (e.g. PHY101)"
-            required
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            className="rounded border border-slate-300 px-2.5 py-1.5 text-sm"
-          />
-          <input
-            type="number"
-            min={0}
-            title="Baseline attended"
-            placeholder="Attended"
-            value={baselineAttended}
-            onChange={(e) => setBaselineAttended(Number(e.target.value))}
-            className="rounded border border-slate-300 px-2.5 py-1.5 text-sm"
-          />
-          <input
-            type="number"
-            min={0}
-            title="Baseline total"
-            placeholder="Total"
-            value={baselineTotal}
-            onChange={(e) => setBaselineTotal(Number(e.target.value))}
-            className="rounded border border-slate-300 px-2.5 py-1.5 text-sm"
-          />
-          <div className="flex items-center gap-2 sm:col-span-5">
-            <label htmlFor="baseline-date" className="text-xs text-slate-600">
-              Baseline date (optional):
-            </label>
+        <form onSubmit={handleAdd} className="grid gap-3 sm:grid-cols-4">
+          <label className="grid gap-1 text-xs font-medium text-muted sm:col-span-2">
+            Name
+            <input
+              type="text"
+              placeholder="e.g. Engineering Physics"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="field text-sm"
+            />
+          </label>
+          <label className="grid gap-1 text-xs font-medium text-muted">
+            Code
+            <input
+              type="text"
+              placeholder="e.g. PHY101"
+              required
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              className="field text-sm"
+            />
+          </label>
+          <label className="grid gap-1 text-xs font-medium text-muted">
+            Baseline date (optional)
             <input
               id="baseline-date"
               type="date"
               value={baselineDate}
               onChange={(e) => setBaselineDate(e.target.value)}
-              className="rounded border border-slate-300 px-2.5 py-1 text-xs"
+              className="field text-sm"
             />
-            <button
-              type="submit"
-              className="ml-auto rounded bg-slate-900 px-4 py-1.5 text-sm font-medium text-white hover:bg-slate-800"
-            >
+          </label>
+          <label className="grid gap-1 text-xs font-medium text-muted">
+            Baseline attended
+            <input
+              type="number"
+              min={0}
+              value={baselineAttended}
+              onChange={(e) => setBaselineAttended(Number(e.target.value))}
+              className="field text-sm"
+            />
+          </label>
+          <label className="grid gap-1 text-xs font-medium text-muted">
+            Baseline conducted
+            <input
+              type="number"
+              min={0}
+              value={baselineTotal}
+              onChange={(e) => setBaselineTotal(Number(e.target.value))}
+              className="field text-sm"
+            />
+          </label>
+          <div className="flex items-end sm:col-span-2">
+            <button type="submit" className="btn btn-primary w-full sm:w-auto">
+              <Plus size={16} aria-hidden />
               Add subject
             </button>
           </div>
         </form>
       </section>
 
-      <section className="rounded border border-slate-200 bg-white p-4">
-        <h3 className="text-sm font-semibold">Enrolled subjects ({subjects.length})</h3>
-        {subjects.length === 0 ? (
-          <p className="mt-2 text-sm text-slate-600">No subjects added yet.</p>
-        ) : (
-          <ul className="mt-2 divide-y divide-slate-100">
+      {subjects.length === 0 ? (
+        <Empty
+          title="No subjects yet"
+          text="Add subjects above or import your timetable to create them automatically."
+        >
+          <Link to="/timetable" className="btn no-underline">
+            Go to timetable
+          </Link>
+        </Empty>
+      ) : (
+        <section className="card p-5">
+          <h2 className="mb-3 text-lg font-semibold">Enrolled subjects ({subjects.length})</h2>
+          <ul className="m-0 list-none divide-y divide-line p-0">
             {subjects.map((subj) => (
               <li
                 key={subj.id}
-                className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
+                className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
               >
                 <div>
-                  <p className="font-medium">
-                    {subj.name}{" "}
-                    <span className="text-xs font-normal text-slate-500">({subj.code})</span>
-                  </p>
-                  <p className="text-xs text-slate-600">
+                  <Link
+                    to={`/subjects/${encodeURIComponent(subj.id)}`}
+                    className="font-semibold text-ink no-underline hover:text-accent"
+                  >
+                    {subj.name}
+                  </Link>{" "}
+                  <span className="text-xs text-muted">({subj.code})</span>
+                  <p className="text-xs text-muted">
                     Baseline: {subj.baseline_attended}/{subj.baseline_total}
                     {subj.baseline_date ? ` as of ${subj.baseline_date}` : ""}
                   </p>
@@ -131,25 +153,29 @@ export function SubjectsPage() {
                       void updateSubject(subj.id, {
                         baseline_attended: subj.baseline_attended + 1,
                         baseline_total: subj.baseline_total + 1,
-                      })
+                      }).then(() => toast("Baseline updated"))
                     }
-                    className="rounded border border-slate-300 px-2 py-1 text-xs hover:bg-slate-100"
+                    className="btn !min-h-9 !px-3 text-xs"
                   >
                     +1/1 baseline
                   </button>
                   <button
                     type="button"
-                    onClick={() => void deleteSubject(subj.id)}
-                    className="text-xs text-red-700 underline"
+                    onClick={() =>
+                      void deleteSubject(subj.id).then(() => toast(`Removed ${subj.name}`))
+                    }
+                    className="btn !min-h-9 !px-3 text-xs text-danger"
+                    aria-label={`Delete ${subj.name}`}
                   >
+                    <Trash2 size={14} aria-hidden />
                     Delete
                   </button>
                 </div>
               </li>
             ))}
           </ul>
-        )}
-      </section>
-    </div>
+        </section>
+      )}
+    </>
   );
 }

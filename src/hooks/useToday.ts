@@ -7,7 +7,7 @@ import { useAuth } from "./useAuth";
 import { useSemester } from "./useSemester";
 import { useSubjects } from "./useSubjects";
 import { useTimetable } from "./useTimetable";
-import type { AttendanceStatus, ScheduledClassItem } from "../types/attendance";
+import type { AttendanceLog, AttendanceStatus, ScheduledClassItem } from "../types/attendance";
 
 export function useToday() {
   const { user } = useAuth();
@@ -56,9 +56,12 @@ export function useToday() {
   }, [activeSemester, subjects, todayLogs, today, versions]);
 
   const markStatus = useCallback(
-    async (item: ScheduledClassItem, status: AttendanceStatus) => {
-      if (!userId) return;
-      await attendanceRepo.markClass({
+    async (
+      item: ScheduledClassItem,
+      status: AttendanceStatus,
+    ): Promise<AttendanceLog | undefined> => {
+      if (!userId) return undefined;
+      return attendanceRepo.markClass({
         userId,
         subjectId: item.subject_id,
         date: item.date,
@@ -71,5 +74,10 @@ export function useToday() {
     [userId],
   );
 
-  return { today, isTodayHoliday, classes, markStatus };
+  const clearStatus = useCallback(async (item: ScheduledClassItem) => {
+    if (!item.log) return;
+    await attendanceRepo.softDelete(item.log.id);
+  }, []);
+
+  return { today, isTodayHoliday, classes, markStatus, clearStatus };
 }

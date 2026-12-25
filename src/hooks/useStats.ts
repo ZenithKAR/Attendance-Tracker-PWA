@@ -7,14 +7,18 @@ import { useAuth } from "./useAuth";
 import { useSemester } from "./useSemester";
 import { useSubjects } from "./useSubjects";
 import { useTimetable } from "./useTimetable";
-import type { Subject, SubjectStats } from "../types/attendance";
+import type { AttendanceLog, Subject, SubjectStats } from "../types/attendance";
 
 export interface SubjectWithStats {
   subject: Subject;
   stats: SubjectStats;
 }
 
-export function useStats(): { items: SubjectWithStats[]; today: string } {
+export function useStats(): {
+  items: SubjectWithStats[];
+  logs: AttendanceLog[];
+  today: string;
+} {
   const { user } = useAuth();
   const { activeSemester } = useSemester();
   const { subjects } = useSubjects();
@@ -46,5 +50,5 @@ export function useStats(): { items: SubjectWithStats[]; today: string } {
     }));
   }, [activeSemester, subjects, versions, logs, today]);
 
-  return { items, today };
+  return { items, logs, today };
 }
